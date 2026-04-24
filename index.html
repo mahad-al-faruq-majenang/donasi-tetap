@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Donatur - Ma'had Al Faruq As-Salafy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        /* Mengecilkan ukuran huruf placeholder */
+        ::placeholder {
+            font-size: 0.75rem; /* text-xs equivalent */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-emerald-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold leading-tight">
+                Ma'had Al Faruq As-Salafy<br>
+                Cabang Majenang
+            </h1>
+            <div class="mt-4 py-2 px-4 bg-emerald-700/50 rounded-full text-sm font-semibold inline-block border border-emerald-400/30">
+                Form Pendataan Donatur Tetap
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form id="donasiForm" class="p-6 space-y-4" novalidate>
+            <!-- Nama -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Nama Lengkap *</label>
+                <input type="text" name="nama" id="nama" required placeholder="Masukkan nama lengkap"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            </div>
+
+            <!-- Nama Kunyah -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Nama Kunyah (Opsional)</label>
+                <input type="text" name="kunyah" id="kunyah" placeholder="Contoh: Abu Bilal"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            </div>
+
+            <!-- Alamat -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Alamat Lengkap *</label>
+                <textarea name="alamat" id="alamat" required rows="2" placeholder="Masukkan alamat lengkap"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"></textarea>
+            </div>
+
+            <!-- WhatsApp -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Nomor WhatsApp *</label>
+                <input type="tel" name="noWa" id="noWa" required placeholder="Contoh: 628123456789"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            </div>
+
+            <!-- Donatur Tetap -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Berniat Jadi Donatur Tetap? *</label>
+                <select name="donaturTetap" id="donaturTetap" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                    <option value="">-- Pilih --</option>
+                    <option value="Ya">Ya</option>
+                    <option value="Tidak">Tidak</option>
+                </select>
+            </div>
+
+            <!-- Bentuk Donasi -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Bentuk Donasi *</label>
+                <select name="bentukDonasi" id="bentukDonasi" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none transition text-sm">
+                    <option value="">-- Pilih --</option>
+                    <option value="Transfer">Transfer</option>
+                    <option value="Uang Cash">Uang Cash</option>
+                </select>
+            </div>
+
+            <!-- Nominal -->
+            <div>
+                <label class="block text-sm font-bold text-blue-700 mb-1">Nominal Per Bulan (Rp) *</label>
+                <input type="number" name="nominal" id="nominal" required min="1" placeholder="Contoh: 100000"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow-lg transform active:scale-95 transition flex items-center justify-center">
+                <span>Kirim Data Donasi</span>
+            </button>
+        </form>
+
+        <div id="statusMsg" class="hidden p-4 text-center text-sm font-medium"></div>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyXRlioDb7rOz1RZV0qLMTuzht-LU1sM0fXipom47cPHk7U-g0Gr7XNyIcuNaPu3CGr/exec';
+        const form = document.getElementById('donasiForm');
+        const btn = document.getElementById('submitBtn');
+        const status = document.getElementById('statusMsg');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            // Validasi manual
+            const requiredFields = ['nama', 'alamat', 'noWa', 'donaturTetap', 'bentukDonasi', 'nominal'];
+            let isValid = true;
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    field.classList.add('border-red-500');
+                    isValid = false;
+                } else {
+                    field.classList.remove('border-red-500');
+                }
+            });
+
+            if (!isValid) {
+                showStatus("Mohon lengkapi semua form yang bertanda bintang (*).", "bg-red-100 text-red-700 border-t border-red-200", 4000);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 mr-3 text-white" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Mengirim Data...
+            `;
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            fetch(scriptURL, { 
+                method: 'POST', 
+                body: JSON.stringify(data),
+                mode: 'no-cors'
+            })
+            .then(() => {
+                showStatus("Jazaakumullahu khairan wabaarakallahu fiikum. Data antum berhasil kami terima.", "bg-emerald-100 text-emerald-700 border-t border-emerald-200", 10000);
+                form.reset();
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                showStatus("Terjadi kesalahan teknis. Mohon hubungi admin.", "bg-red-100 text-red-700 border-t border-red-200", 6000);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Kirim Data Donasi</span>';
+            });
+        });
+
+        function showStatus(msg, classes, duration) {
+            status.innerText = msg;
+            status.className = "p-4 text-center text-sm font-medium " + classes;
+            status.classList.remove('hidden');
+            setTimeout(() => status.classList.add('hidden'), duration);
+        }
+    </script>
+</body>
+</html>
