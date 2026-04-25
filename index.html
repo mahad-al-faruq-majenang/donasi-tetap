@@ -12,11 +12,19 @@
         ::placeholder {
             font-size: 0.75rem; /* text-xs equivalent */
         }
+        /* Animasi Fade In untuk Modal */
+        .modal-fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
 
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden relative">
         <!-- Header -->
         <div class="bg-emerald-600 p-6 text-white text-center">
             <h1 class="text-2xl font-bold leading-tight">
@@ -25,6 +33,12 @@
             </h1>
             <div class="mt-4 py-2 px-4 bg-emerald-700/50 rounded-full text-sm font-semibold inline-block border border-emerald-400/30">
                 Form Pendataan Donatur Tetap
+            </div>
+            <!-- Link Trigger Popup -->
+            <div class="mt-3">
+                <button onclick="toggleModal(true)" class="text-xs text-emerald-100 underline hover:text-white transition decoration-emerald-300">
+                    Uang masuk-keluar selengkapnya bisa dicek disini
+                </button>
             </div>
         </div>
 
@@ -95,11 +109,77 @@
         <div id="statusMsg" class="hidden p-4 text-center text-sm font-medium"></div>
     </div>
 
+    <!-- Popup Modal Laporan Keuangan -->
+    <div id="financeModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl modal-fade-in">
+            <div class="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-2xl">
+                <h3 class="font-bold text-gray-800">Laporan Kas Ma'had</h3>
+                <button onclick="toggleModal(false)" class="text-gray-400 hover:text-gray-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+                <!-- Pemasukan -->
+                <section>
+                    <h4 class="text-sm font-bold text-emerald-700 border-b border-emerald-100 pb-1 mb-2 uppercase tracking-wide">Pemasukan</h4>
+                    <ul class="text-xs space-y-1.5 text-gray-600">
+                        <li class="flex justify-between"><span>1. Iuran Wali Santri</span> <span class="font-semibold">3.000.000</span></li>
+                        <li class="flex justify-between"><span>2. Maqshof</span> <span class="font-semibold">250.000</span></li>
+                        <li class="flex justify-between"><span>3. Ta'awun dalam bentuk prelek</span> <span class="font-semibold">600.000</span></li>
+                        <li class="flex justify-between pt-1 border-t border-gray-100 font-bold text-gray-800 italic"><span>Total Pemasukan</span> <span>3.850.000</span></li>
+                    </ul>
+                </section>
+
+                <!-- Pengeluaran -->
+                <section>
+                    <h4 class="text-sm font-bold text-red-700 border-b border-red-100 pb-1 mb-2 uppercase tracking-wide">Pengeluaran</h4>
+                    <ul class="text-xs space-y-1.5 text-gray-600">
+                        <li class="flex justify-between"><span>1. Operasional kajian (@750.000)</span> <span class="font-semibold">3.000.000</span></li>
+                        <li class="flex justify-between"><span>2. Mukafaah Mudarris/at</span> <span class="font-semibold">5.500.000</span></li>
+                        <li class="flex justify-between"><span>3. Listrik</span> <span class="font-semibold">200.000</span></li>
+                        <li class="flex justify-between"><span>4. Air minum</span> <span class="font-semibold">250.000</span></li>
+                        <li class="flex justify-between pt-1 border-t border-gray-100 font-bold text-gray-800 italic"><span>Total Pengeluaran</span> <span>8.950.000</span></li>
+                    </ul>
+                </section>
+
+                <!-- Kekurangan -->
+                <div class="bg-red-50 p-3 rounded-xl border border-red-200">
+                    <div class="flex justify-between items-center text-red-800">
+                        <span class="text-sm font-bold">Total Kekurangan</span>
+                        <span class="text-lg font-black tracking-tight text-red-600">5.100.000</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-b-2xl">
+                <button onclick="toggleModal(false)" class="w-full py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-lg transition text-sm">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const scriptURL = 'https://script.google.com/macros/s/AKfycbyXRlioDb7rOz1RZV0qLMTuzht-LU1sM0fXipom47cPHk7U-g0Gr7XNyIcuNaPu3CGr/exec';
         const form = document.getElementById('donasiForm');
         const btn = document.getElementById('submitBtn');
         const status = document.getElementById('statusMsg');
+        const modal = document.getElementById('financeModal');
+
+        // Fungsi Buka/Tutup Modal
+        function toggleModal(show) {
+            if (show) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Stop scrolling
+            } else {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto'; // Re-enable scrolling
+            }
+        }
+
+        // Close modal when clicking outside the box
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) toggleModal(false);
+        });
 
         form.addEventListener('submit', e => {
             e.preventDefault();
